@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowly — AI Project Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f7f4;
+    --dark: #0f0e0c;
+    --purple: #6c47ff;
+    --purple-light: #ede9ff;
+    --muted: #888;
+    --border: rgba(15,14,12,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--dark); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 1.5rem; left: 50%; transform: translateX(-50%);
+    z-index: 100; width: calc(100% - 4rem); max-width: 1100px;
+    background: rgba(248,247,244,0.85); backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: 100px;
+    padding: 1rem 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .logo { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; }
+  .logo span { color: var(--purple); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--dark); text-decoration: none; font-size: 0.85rem; opacity: 0.6; transition: opacity 0.2s; }
+  .nav-links a:hover { opacity: 1; }
+  .nav-right { display: flex; gap: 1rem; align-items: center; }
+  .btn-nav { background: var(--purple); color: white; padding: 0.6rem 1.5rem; border: none; border-radius: 100px; font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 500; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+  .btn-nav:hover { transform: scale(1.04); box-shadow: 0 8px 30px rgba(108,71,255,0.35); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8rem 2rem 4rem; position: relative; overflow: hidden; }
+  .hero-glow {
+    position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(108,71,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--purple-light); color: var(--purple);
+    padding: 0.4rem 1rem; border-radius: 100px;
+    font-size: 0.78rem; font-weight: 500; margin-bottom: 2rem;
+  }
+  .hero-badge::before { content: '✦'; font-size: 0.6rem; }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(3rem, 7vw, 6rem); line-height: 1.05;
+    max-width: 800px; margin-bottom: 1.5rem;
+    letter-spacing: -2px;
+  }
+  .hero h1 em { color: var(--purple); font-style: normal; }
+  .hero p { color: var(--muted); max-width: 480px; line-height: 1.8; font-size: 1rem; margin-bottom: 2.5rem; }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; margin-bottom: 3rem; }
+  .btn-primary { background: var(--purple); color: white; padding: 0.9rem 2.5rem; border: none; border-radius: 100px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.9rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(108,71,255,0.4); }
+  .btn-secondary { background: white; color: var(--dark); padding: 0.9rem 2.5rem; border: 1px solid var(--border); border-radius: 100px; font-family: 'Inter', sans-serif; font-size: 0.9rem; cursor: pointer; transition: border-color 0.2s; }
+  .btn-secondary:hover { border-color: var(--purple); }
+  .hero-social { color: var(--muted); font-size: 0.8rem; }
+  .hero-social strong { color: var(--dark); }
+
+  /* DASHBOARD MOCKUP */
+  .dashboard-wrap { width: 100%; max-width: 900px; margin: 3rem auto 0; position: relative; }
+  .dashboard {
+    background: white; border-radius: 16px; padding: 2rem;
+    border: 1px solid var(--border);
+    box-shadow: 0 40px 120px rgba(0,0,0,0.1);
+  }
+  .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .dash-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+  .dash-tabs { display: flex; gap: 0.5rem; }
+  .dash-tab { padding: 0.3rem 1rem; border-radius: 100px; font-size: 0.75rem; border: 1px solid var(--border); cursor: pointer; }
+  .dash-tab.active { background: var(--purple); color: white; border-color: var(--purple); }
+  .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+  .dash-card { background: var(--bg); border-radius: 12px; padding: 1.2rem; }
+  .dash-card-title { font-size: 0.72rem; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; }
+  .task { display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+  .task:last-child { border: none; }
+  .task-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .task-text { font-size: 0.82rem; flex: 1; }
+  .task-badge { font-size: 0.65rem; padding: 0.2rem 0.6rem; border-radius: 100px; }
+  .badge-done { background: #e7f8ee; color: #2d8a4e; }
+  .badge-progress { background: var(--purple-light); color: var(--purple); }
+  .badge-todo { background: #fef3e2; color: #b45309; }
+  .metric { text-align: center; padding: 1rem 0; }
+  .metric-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--purple); }
+  .metric-label { font-size: 0.72rem; color: var(--muted); margin-top: 0.3rem; }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 10px; margin-top: 0.5rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--purple); border-radius: 10px; }
+
+  /* FEATURES */
+  .features { padding: 7rem 4rem; max-width: 1100px; margin: 0 auto; }
+  .features-header { text-align: center; margin-bottom: 4rem; }
+  .features-header h2 { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 1rem; }
+  .features-header p { color: var(--muted); max-width: 400px; margin: 0 auto; line-height: 1.8; }
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .feature-card {
+    background: white; padding: 2rem; border-radius: 16px;
+    border: 1px solid var(--border);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.08); }
+  .feature-icon { width: 44px; height: 44px; background: var(--purple-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 1.2rem; }
+  .feature-card h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.8rem; }
+  .feature-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.8; }
+
+  /* PRICING */
+  .pricing { padding: 7rem 4rem; background: var(--dark); }
+  .pricing-inner { max-width: 900px; margin: 0 auto; }
+  .pricing h2 { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800; color: white; text-align: center; margin-bottom: 0.5rem; letter-spacing: -1px; }
+  .pricing > .pricing-inner > p { color: var(--muted); text-align: center; margin-bottom: 3rem; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .pricing-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 2rem; }
+  .pricing-card.featured { background: var(--purple); border-color: var(--purple); }
+  .plan-name { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 1.5rem; display: block; }
+  .pricing-card.featured .plan-name { color: rgba(255,255,255,0.7); }
+  .plan-price { font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800; color: white; margin-bottom: 0.5rem; }
+  .plan-price span { font-size: 1rem; font-weight: 400; opacity: 0.6; }
+  .plan-desc { color: var(--muted); font-size: 0.82rem; margin-bottom: 2rem; line-height: 1.6; }
+  .pricing-card.featured .plan-desc { color: rgba(255,255,255,0.7); }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 2rem; }
+  .plan-features li { font-size: 0.85rem; color: rgba(255,255,255,0.7); display: flex; align-items: center; gap: 0.8rem; }
+  .plan-features li::before { content: '✓'; color: var(--purple); font-weight: 700; }
+  .pricing-card.featured .plan-features li::before { color: white; }
+  .btn-plan { width: 100%; padding: 0.9rem; border-radius: 100px; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: transform 0.2s; }
+  .btn-plan-ghost { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.2); }
+  .btn-plan-ghost:hover { border-color: white; }
+  .btn-plan-white { background: white; color: var(--purple); border: none; }
+  .btn-plan-white:hover { transform: scale(1.03); }
+
+  /* CTA */
+  .bottom-cta { padding: 7rem 2rem; text-align: center; }
+  .bottom-cta h2 { font-family: 'Syne', sans-serif; font-size: 3.5rem; font-weight: 800; letter-spacing: -2px; max-width: 600px; margin: 0 auto 1rem; line-height: 1.1; }
+  .bottom-cta p { color: var(--muted); margin-bottom: 2.5rem; }
+
+  footer { background: var(--dark); color: rgba(255,255,255,0.4); padding: 2.5rem 4rem; display: flex; justify-content: space-between; font-size: 0.8rem; }
+  footer strong { color: white; }
+
+  @media (max-width: 768px) {
+    nav { width: calc(100% - 2rem); }
+    .nav-links { display: none; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    .features { padding: 5rem 2rem; }
+    .features-grid { grid-template-columns: 1fr; }
+    .pricing { padding: 5rem 2rem; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .dash-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 0.5rem; padding: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">flow<span>ly</span></div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#">Docs</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-nav">Start Free →</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge">Now with AI-powered task automation</div>
+  <h1>Project management<br>that actually <em>thinks</em></h1>
+  <p>Flowly uses AI to organize your team's work, predict bottlenecks, and keep every project on track — automatically.</p>
+  <div class="hero-btns">
+    <button class="btn-primary">Start for Free</button>
+    <button class="btn-secondary">Watch Demo →</button>
+  </div>
+  <p class="hero-social"><strong>2,400+</strong> teams already using Flowly</p>
+
+  <div class="dashboard-wrap">
+    <div class="dashboard">
+      <div class="dash-header">
+        <span class="dash-title">Q2 Product Launch</span>
+        <div class="dash-tabs">
+          <div class="dash-tab active">Board</div>
+          <div class="dash-tab">Timeline</div>
+          <div class="dash-tab">Analytics</div>
+        </div>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card">
+          <div class="dash-card-title">Active Tasks</div>
+          <div class="task"><div class="task-dot" style="background:#2d8a4e"></div><span class="task-text">Design system audit</span><span class="task-badge badge-done">Done</span></div>
+          <div class="task"><div class="task-dot" style="background:#6c47ff"></div><span class="task-text">API integration v2</span><span class="task-badge badge-progress">In Progress</span></div>
+          <div class="task"><div class="task-dot" style="background:#b45309"></div><span class="task-text">User testing round 3</span><span class="task-badge badge-todo">Up Next</span></div>
+          <div class="task"><div class="task-dot" style="background:#6c47ff"></div><span class="task-text">Launch email campaign</span><span class="task-badge badge-progress">In Progress</span></div>
+          <div class="task"><div class="task-dot" style="background:#2d8a4e"></div><span class="task-text">Onboarding flow</span><span class="task-badge badge-done">Done</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <div class="dash-card">
+            <div class="dash-card-title">Completion</div>
+            <div class="metric">
+              <div class="metric-num">73%</div>
+              <div class="metric-label">Sprint Progress</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:73%"></div></div>
+            </div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-title">Team Velocity</div>
+            <div class="metric">
+              <div class="metric-num">24</div>
+              <div class="metric-label">Tasks this week</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="features-header">
+    <span style="font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--purple);display:block;margin-bottom:1rem;">Everything You Need</span>
+    <h2>Built for how teams<br>actually work</h2>
+    <p>No unnecessary complexity. Just the tools your team needs to ship faster.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3>AI Task Suggestions</h3>
+      <p>Flowly analyzes your project history and automatically suggests next steps, priorities, and assignments.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Real-Time Collaboration</h3>
+      <p>See changes as they happen. Comments, edits, and updates sync instantly across your entire team.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Smart Analytics</h3>
+      <p>Understand your team's velocity, identify bottlenecks early, and forecast delivery dates with confidence.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔗</div>
+      <h3>100+ Integrations</h3>
+      <p>Connect Slack, GitHub, Figma, Notion, and everything else your team already uses without switching tabs.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <h3>Goal Tracking</h3>
+      <p>Link tasks to company OKRs and always know how daily work maps to the bigger picture.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Enterprise Security</h3>
+      <p>SOC 2 compliant, SSO, and granular permissions. Your data stays yours, always encrypted at rest.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="pricing-inner">
+    <h2>Simple Pricing</h2>
+    <p>No hidden fees. Cancel anytime.</p>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <span class="plan-name">Starter</span>
+        <div class="plan-price">$0 <span>/ mo</span></div>
+        <p class="plan-desc">Perfect for small teams just getting started.</p>
+        <ul class="plan-features">
+          <li>Up to 5 users</li>
+          <li>3 active projects</li>
+          <li>Basic analytics</li>
+          <li>5GB storage</li>
+        </ul>
+        <button class="btn-plan btn-plan-ghost">Get Started Free</button>
+      </div>
+      <div class="pricing-card featured">
+        <span class="plan-name">Pro</span>
+        <div class="plan-price">$29 <span>/ mo</span></div>
+        <p class="plan-desc">For growing teams who need more power.</p>
+        <ul class="plan-features">
+          <li>Unlimited users</li>
+          <li>Unlimited projects</li>
+          <li>AI task automation</li>
+          <li>Advanced analytics</li>
+          <li>Priority support</li>
+        </ul>
+        <button class="btn-plan btn-plan-white">Start Pro Trial</button>
+      </div>
+      <div class="pricing-card">
+        <span class="plan-name">Enterprise</span>
+        <div class="plan-price">Custom</div>
+        <p class="plan-desc">For large organizations with custom needs.</p>
+        <ul class="plan-features">
+          <li>SSO & SAML</li>
+          <li>Custom integrations</li>
+          <li>Dedicated support</li>
+          <li>SLA guarantee</li>
+        </ul>
+        <button class="btn-plan btn-plan-ghost">Contact Sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bottom-cta">
+  <h2>Ship faster,<br>starting today.</h2>
+  <p>Join 2,400+ teams already using Flowly.</p>
+  <button class="btn-primary" style="font-size:1rem;padding:1rem 3rem;">Start Free — No Card Needed</button>
+</section>
+
+<footer>
+  <strong>flowly</strong>
+  <span>© 2025 Flowly Inc. All rights reserved.</span>
+  <span>hello@flowly.io</span>
+</footer>
+
+</body>
+</html>
